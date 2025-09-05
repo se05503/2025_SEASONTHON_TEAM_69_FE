@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/navigation"
+    app:startDestination="@id/navigation_today_diary">
+    <fragment
+        android:id="@+id/navigation_emotion_archive"
+        android:name="com.example.cameraemotiondiary.EmotionArchiveFragment"
+        android:label="fragment_emotion_archive"
+        tools:layout="@layout/fragment_emotion_archive" />
+    <fragment
+        android:id="@+id/navigation_today_diary"
+        android:name="com.example.cameraemotiondiary.TodayDiaryFragment"
+        android:label="fragment_today_diary"
+        tools:layout="@layout/fragment_today_diary" />
+</navigation>
