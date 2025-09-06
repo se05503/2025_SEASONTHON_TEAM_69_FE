@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:padding="16dp"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <TextView
+        android:id="@+id/tv_dialog_emotion_record_datetime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="8/31"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tv_dialog_emotion_record_type"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="감정 유형: 슬픔"
+        android:textStyle="bold"
+        android:textSize="20sp"
+        app:layout_constraintTop_toBottomOf="@id/tv_dialog_emotion_record_datetime"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <TextView
+        android:id="@+id/tv_dialog_emotion_record_diary_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="제목: 오늘은 과제를 내지 못하는 불상사가 발생했다."
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:layout_marginTop="12dp"
+        app:layout_constraintTop_toBottomOf="@id/tv_dialog_emotion_record_type"
+        app:layout_constraintStart_toStartOf="parent"/>
+
+    <TextView
+        android:id="@+id/tv_dialog_emotion_record_diary_content"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="나는 과제를 23:59분에 제출하려다가 형식이 안맞아서 제출을 못했다.
+hwp가 아니라 hwpx로 제출했어야 했다.. 급하게 교수님께 이메일을 보낼까 했지만 공지사항을 읽어보니 메일을 안받아주신다고..."
+        android:layout_marginTop="4dp"
+        app:layout_constraintTop_toBottomOf="@id/tv_dialog_emotion_record_diary_title"
+        app:layout_constraintStart_toStartOf="@id/tv_dialog_emotion_record_diary_title"/>
+
+    <View
+        android:id="@+id/view_dialog_emotion_record"
+        android:layout_width="0dp"
+        android:layout_height="2dp"
+        android:layout_marginTop="20dp"
+        android:background="#F0F4F5"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tv_dialog_emotion_record_diary_content"/>
+
+    <TextView
+        android:id="@+id/tv_dialog_emotion_record_feedback_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="나에게 위로의 말"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:layout_marginTop="12dp"
+        app:layout_constraintTop_toBottomOf="@id/view_dialog_emotion_record"
+        app:layout_constraintStart_toStartOf="parent"/>
+
+    <TextView
+        android:id="@+id/tv_dialog_emotion_record_feedback_description"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="아이고… 정말 속상했겠다.😢 23:59까지 맞춰서 제출하려고 애썼는데 형식 하나 때문에 못 냈다니 너무 아쉽고 허무했을 것 같아. 누구나 한 번쯤 겪을 수 있는 실수니까 자신을 너무 탓하지 않았으면 해."
+        android:layout_marginTop="4dp"
+        app:layout_constraintTop_toBottomOf="@id/tv_dialog_emotion_record_feedback_title"
+        app:layout_constraintStart_toStartOf="parent"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
