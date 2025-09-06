@@ -13,8 +13,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.example.cameraemotiondiary.R
 import com.example.cameraemotiondiary.databinding.FragmentServerSuccessBinding
+import com.example.cameraemotiondiary.network.RetrofitInstance
+import kotlinx.coroutines.launch
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 
 class ServerSuccessFragment : Fragment(R.layout.fragment_server_success) {
 
@@ -42,7 +48,8 @@ class ServerSuccessFragment : Fragment(R.layout.fragment_server_success) {
             if (success) {
                 imageUri?.let { uri ->
                     // 촬영된 사진 uri 사용
-                    Log.e("RESULT(picture)", "사진 저장 위치: $uri")
+                    Log.e("LOCAL DIRECTORY(picture)", "사진 저장 위치: $uri")
+                    uploadFileToServer(uri, "image/jpeg")
                 }
             }
         }
@@ -52,7 +59,8 @@ class ServerSuccessFragment : Fragment(R.layout.fragment_server_success) {
             if (success) {
                 videoUri?.let { uri ->
                     // 촬영된 영상 uri 사용
-                    Log.e("RESULT(video)", "영상 저장 위치: $uri")
+                    Log.e("LOCAL DIRECTORY(video)", "영상 저장 위치: $uri")
+                    uploadFileToServer(uri, "video/mp4")
                 }
             }
         }
@@ -114,6 +122,23 @@ class ServerSuccessFragment : Fragment(R.layout.fragment_server_success) {
             // 권한 있음 → 카메라 실행
             openCameraForVideo()
         }
+    }
+
+    // Uri -> ByteArray 변환
+    private fun getBytesFromUri(uri: Uri): ByteArray {
+        return requireContext().contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: ByteArray(0)
+    }
+
+    // 파일을 서버에 업로드
+    // MultipartBody.Part 로 보냄
+    private fun uploadFileToServer(uri: Uri, mimeType: String) {
+        val bytes = getBytesFromUri(uri) // Uri → Bytes
+        val requestFile = bytes.toRequestBody(mimeType.toMediaTypeOrNull()) // Bytes → RequestBody
+        val body = MultipartBody.Part.createFormData(
+            "file",
+            "upload_${System.currentTimeMillis()}",
+            requestFile
+        )
     }
 
 }
