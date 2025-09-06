@@ -1,60 +1,119 @@
 package com.example.cameraemotiondiary.view
 
+import android.Manifest
+import android.content.ContentValues
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
-import androidx.fragment.app.Fragment
-import android.view.LayoutInflater
+import android.provider.MediaStore
+import android.util.Log
 import android.view.View
-import android.view.ViewGroup
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
 import com.example.cameraemotiondiary.R
+import com.example.cameraemotiondiary.databinding.FragmentServerSuccessBinding
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
+class ServerSuccessFragment : Fragment(R.layout.fragment_server_success) {
 
-/**
- * A simple [Fragment] subclass.
- * Use the [ServerSuccessFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
-class ServerSuccessFragment : Fragment() {
-    // TODO: Rename and change types of parameters
-    private var param1: String? = null
-    private var param2: String? = null
+    private lateinit var binding: FragmentServerSuccessBinding
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        arguments?.let {
-            param1 = it.getString(ARG_PARAM1)
-            param2 = it.getString(ARG_PARAM2)
+    private lateinit var takePictureLauncher: ActivityResultLauncher<Uri>
+    private lateinit var takeVideoLauncher: ActivityResultLauncher<Uri>
+
+    private var imageUri: Uri? = null
+    private var videoUri: Uri? = null
+
+    private val CAMERA_PERMISSION = Manifest.permission.CAMERA
+    private val PERMISSION_REQUEST_CODE = 1001
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        binding = FragmentServerSuccessBinding.bind(view)
+        fetchCameraData()
+        initListeners()
+    }
+
+    private fun fetchCameraData() {
+        // 사진 촬영 결과 받기
+        takePictureLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+            if (success) {
+                imageUri?.let { uri ->
+                    // 촬영된 사진 uri 사용
+                    Log.e("RESULT(picture)", "사진 저장 위치: $uri")
+                }
+            }
+        }
+
+        // 동영상 촬영 결과 받기
+        takeVideoLauncher = registerForActivityResult(ActivityResultContracts.CaptureVideo()) { success ->
+            if (success) {
+                videoUri?.let { uri ->
+                    // 촬영된 영상 uri 사용
+                    Log.e("RESULT(video)", "영상 저장 위치: $uri")
+                }
+            }
         }
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_server_success, container, false)
+    private fun initListeners() = with(binding) {
+        ivServerSuccessCamera.setOnClickListener {
+            checkCameraPermissionAndOpenCamera()
+        }
     }
 
-    companion object {
-        /**
-         * Use this factory method to create a new instance of
-         * this fragment using the provided parameters.
-         *
-         * @param param1 Parameter 1.
-         * @param param2 Parameter 2.
-         * @return A new instance of fragment ServerSuccessFragment.
-         */
-        // TODO: Rename and change types and number of parameters
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            ServerSuccessFragment().apply {
-                arguments = Bundle().apply {
-                    putString(ARG_PARAM1, param1)
-                    putString(ARG_PARAM2, param2)
-                }
-            }
+    // 사진 촬영
+    private fun openCameraForImage() {
+        imageUri = createImageFileUri()
+        takePictureLauncher.launch(imageUri!!)
     }
+
+    // 동영상 촬영
+    private fun openCameraForVideo() {
+        videoUri = createVideoFileUri()
+        takeVideoLauncher.launch(videoUri!!)
+    }
+
+    // 이미지 저장할 파일 경로 Uri
+    private fun createImageFileUri(): Uri {
+        val contentValues = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, "photo_${System.currentTimeMillis()}.jpg")
+            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+        }
+        return requireContext().contentResolver.insert(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+            contentValues
+        )!!
+    }
+
+    // 동영상 저장할 파일 경로 Uri
+    private fun createVideoFileUri(): Uri {
+        val contentValues = ContentValues().apply {
+            put(MediaStore.Video.Media.DISPLAY_NAME, "video_${System.currentTimeMillis()}.mp4")
+            put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+        }
+        return requireContext().contentResolver.insert(
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+            contentValues
+        )!!
+    }
+
+    // 카메라 권한 요청 메소드
+    private fun checkCameraPermissionAndOpenCamera() {
+        if (ContextCompat.checkSelfPermission(requireContext(), CAMERA_PERMISSION)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            // 권한 요청
+            ActivityCompat.requestPermissions(requireActivity(),
+                arrayOf(CAMERA_PERMISSION),
+                PERMISSION_REQUEST_CODE
+            )
+        } else {
+            // 권한 있음 → 카메라 실행
+            openCameraForVideo()
+        }
+    }
+
 }
