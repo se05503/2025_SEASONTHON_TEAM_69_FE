@@ -2,15 +2,26 @@ package com.example.cameraemotiondiary.network
 
 import com.example.cameraemotiondiary.model.LoginRequest
 import com.example.cameraemotiondiary.model.LoginResponse
+import okhttp3.MultipartBody
 import retrofit2.Call
 import retrofit2.http.Body
+import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.Part
 
 interface NetworkService {
 
     // 카카오 로그인 API
-    @POST("/auth/kakao/login")
+    @POST("auth/kakao/login")
     fun requestUserLogin(
-        loginRequest: LoginRequest
+        @Body loginRequest: LoginRequest
     ): Call<LoginResponse>
+
+    // 서버로 영상, 사진 썸네일 보내기
+    @Multipart
+    @POST("upload")
+    fun uploadVideoAndThumbnail(
+        @Part videoFile: MultipartBody.Part,
+        @Part videoThumbnail: MultipartBody.Part
+    ): Call<Any>
 }

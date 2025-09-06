@@ -10,22 +10,24 @@ import android.os.Bundle
 import android.provider.MediaStore
 import android.util.Log
 import android.view.View
+import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.lifecycleScope
 import com.example.cameraemotiondiary.R
 import com.example.cameraemotiondiary.databinding.FragmentServerSuccessBinding
 import com.example.cameraemotiondiary.network.RetrofitInstance
-import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import retrofit2.Call
 import java.io.File
 import java.io.FileOutputStream
+import retrofit2.Callback
+import retrofit2.Response
 
 class ServerSuccessFragment : Fragment(R.layout.fragment_server_success) {
 
@@ -39,6 +41,10 @@ class ServerSuccessFragment : Fragment(R.layout.fragment_server_success) {
 
     private val CAMERA_PERMISSION = Manifest.permission.CAMERA
     private val PERMISSION_REQUEST_CODE = 1001
+
+    private lateinit var videoRecord: MultipartBody.Part
+    private lateinit var thumbnailImage: MultipartBody.Part
+
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -62,7 +68,6 @@ class ServerSuccessFragment : Fragment(R.layout.fragment_server_success) {
         takeVideoLauncher = registerForActivityResult(ActivityResultContracts.CaptureVideo()) { success ->
             if (success) {
                 videoUri?.let { uri ->
-                    Log.e("LOCAL DIRECTORY(video)", "영상 저장 위치: $uri") // 로컬 위치
                     // 1. 영상 보내기
                     uploadFileToServer(uri, "video/mp4")
                     // 2. 썸네일 추출해서 사진 보내기
@@ -138,10 +143,11 @@ class ServerSuccessFragment : Fragment(R.layout.fragment_server_success) {
 
     // 파일을 서버에 업로드
     // MultipartBody.Part 로 보냄
+    // mimeType: video/mp4
     private fun uploadFileToServer(uri: Uri, mimeType: String) {
         val bytes = getBytesFromUri(uri) // Uri → Bytes
         val requestFile = bytes.toRequestBody(mimeType.toMediaTypeOrNull()) // Bytes → RequestBody
-        val videoRecord = MultipartBody.Part.createFormData(
+        videoRecord = MultipartBody.Part.createFormData(
             "file",
             "upload_${System.currentTimeMillis()}",
             requestFile
@@ -175,12 +181,30 @@ class ServerSuccessFragment : Fragment(R.layout.fragment_server_success) {
     private fun uploadThumbnailToServer(bitmap: Bitmap) {
         val file = bitmapToFile(bitmap, "thumbnail_${System.currentTimeMillis()}.jpg")
         val requestFile = file.asRequestBody("image/jpeg".toMediaTypeOrNull())
-        val thumbnailImage = MultipartBody.Part.createFormData(
+        thumbnailImage = MultipartBody.Part.createFormData(
             "file",
             file.name,
             requestFile
         )
 
-    }
+        RetrofitInstance.networkService.uploadVideoAndThumbnail(
+            videoFile = videoRecord,
+            videoThumbnail = thumbnailImage
+        ).enqueue(object: Callback<Any> {
+            override fun onResponse(
+                p0: Call<in Any>,
+                p1: Response<in Any>
+            ) {
+                if(p1.isSuccessful) {
+                    Toast.makeText(context, "서버 전달 성공!", Toast.LENGTH_SHORT).show()
+                }
+            }
 
+            override fun onFailure(p0: Call<in Any>, p1: Throwable) {
+                Toast.makeText(context, "${p1.message}", Toast.LENGTH_SHORT).show()
+            }
+
+        })
+
+    }
 }
