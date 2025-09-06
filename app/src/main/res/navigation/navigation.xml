@@ -13,5 +13,23 @@
         android:id="@+id/navigation_today_diary"
         android:name="com.example.cameraemotiondiary.view.TodayDiaryFragment"
         android:label="fragment_today_diary"
-        tools:layout="@layout/fragment_today_diary" />
+        tools:layout="@layout/fragment_today_diary" >
+        <action
+            android:id="@+id/action_navigation_today_diary_to_serverLoadingFragment"
+            app:destination="@id/serverLoadingFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/serverLoadingFragment"
+        android:name="com.example.cameraemotiondiary.view.ServerLoadingFragment"
+        android:label="fragment_server_loading"
+        tools:layout="@layout/fragment_server_loading" >
+        <action
+            android:id="@+id/action_serverLoadingFragment_to_serverSuccessFragment"
+            app:destination="@id/serverSuccessFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/serverSuccessFragment"
+        android:name="com.example.cameraemotiondiary.view.ServerSuccessFragment"
+        android:label="fragment_server_success"
+        tools:layout="@layout/fragment_server_success" />
 </navigation>
