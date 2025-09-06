@@ -3,6 +3,8 @@ package com.example.cameraemotiondiary.view
 import android.Manifest
 import android.content.ContentValues
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
@@ -20,7 +22,10 @@ import com.example.cameraemotiondiary.network.RetrofitInstance
 import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.File
+import java.io.FileOutputStream
 
 class ServerSuccessFragment : Fragment(R.layout.fragment_server_success) {
 
@@ -47,8 +52,7 @@ class ServerSuccessFragment : Fragment(R.layout.fragment_server_success) {
         takePictureLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
             if (success) {
                 imageUri?.let { uri ->
-                    // 촬영된 사진 uri 사용
-                    Log.e("LOCAL DIRECTORY(picture)", "사진 저장 위치: $uri")
+                    Log.e("LOCAL DIRECTORY(picture)", "사진 저장 위치: $uri") // 로컬 위치
                     uploadFileToServer(uri, "image/jpeg")
                 }
             }
@@ -58,9 +62,12 @@ class ServerSuccessFragment : Fragment(R.layout.fragment_server_success) {
         takeVideoLauncher = registerForActivityResult(ActivityResultContracts.CaptureVideo()) { success ->
             if (success) {
                 videoUri?.let { uri ->
-                    // 촬영된 영상 uri 사용
-                    Log.e("LOCAL DIRECTORY(video)", "영상 저장 위치: $uri")
+                    Log.e("LOCAL DIRECTORY(video)", "영상 저장 위치: $uri") // 로컬 위치
+                    // 1. 영상 보내기
                     uploadFileToServer(uri, "video/mp4")
+                    // 2. 썸네일 추출해서 사진 보내기
+                    val thumbnail = extractThumbnailFromVideo(uri)
+                    thumbnail?.let { uploadThumbnailToServer(it) }
                 }
             }
         }
@@ -134,11 +141,46 @@ class ServerSuccessFragment : Fragment(R.layout.fragment_server_success) {
     private fun uploadFileToServer(uri: Uri, mimeType: String) {
         val bytes = getBytesFromUri(uri) // Uri → Bytes
         val requestFile = bytes.toRequestBody(mimeType.toMediaTypeOrNull()) // Bytes → RequestBody
-        val body = MultipartBody.Part.createFormData(
+        val videoRecord = MultipartBody.Part.createFormData(
             "file",
             "upload_${System.currentTimeMillis()}",
             requestFile
         )
+    }
+
+    // 영상에서 썸네일 추출하기(Uri → Bitmap)
+    private fun extractThumbnailFromVideo(videoUri: Uri): Bitmap? {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(requireContext(), videoUri)
+            retriever.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST) // 첫 프레임
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        } finally {
+            retriever.release()
+        }
+    }
+
+    // Bitmap → File
+    private fun bitmapToFile(bitmap: Bitmap, fileName: String): File {
+        val file = File(requireContext().cacheDir, fileName)
+        FileOutputStream(file).use { out ->
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out)
+        }
+        return file
+    }
+
+    // 썸네일 서버로 보내기
+    private fun uploadThumbnailToServer(bitmap: Bitmap) {
+        val file = bitmapToFile(bitmap, "thumbnail_${System.currentTimeMillis()}.jpg")
+        val requestFile = file.asRequestBody("image/jpeg".toMediaTypeOrNull())
+        val thumbnailImage = MultipartBody.Part.createFormData(
+            "file",
+            file.name,
+            requestFile
+        )
+
     }
 
 }
