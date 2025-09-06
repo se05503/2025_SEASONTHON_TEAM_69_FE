@@ -5,8 +5,11 @@ import android.view.View
 import androidx.fragment.app.DialogFragment
 import com.example.cameraemotiondiary.R
 import com.example.cameraemotiondiary.databinding.DialogEmotionRecordBinding
+import com.example.cameraemotiondiary.model.RecordModel
 
-class EmotionRecordDialog: DialogFragment(R.layout.dialog_emotion_record) {
+class EmotionRecordDialog(
+    private val item: RecordModel
+): DialogFragment(R.layout.dialog_emotion_record) {
 
     private lateinit var binding: DialogEmotionRecordBinding
 
@@ -18,7 +21,11 @@ class EmotionRecordDialog: DialogFragment(R.layout.dialog_emotion_record) {
     }
 
     private fun initViews() = with(binding) {
-        // TODO: 뷰 연결
+        tvDialogEmotionRecordDatetime.text = "${item.date.monthValue}/${item.date.dayOfMonth}"
+        tvDialogEmotionRecordType.text = "감정 유형: ${item.emotionType.name}"
+        tvDialogEmotionRecordDiaryTitle.text = "제목: ${item.title}"
+        tvDialogEmotionRecordDiaryContent.text = item.diaryContent
+        tvDialogEmotionRecordFeedbackDescription.text = item.feedbackContent
     }
 
     private fun initListeners() = with(binding) {

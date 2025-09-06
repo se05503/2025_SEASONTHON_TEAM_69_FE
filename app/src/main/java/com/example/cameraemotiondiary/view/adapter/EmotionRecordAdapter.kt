@@ -32,7 +32,7 @@ class EmotionRecordAdapter(
                 // TODO: 녹화 동영상 재생
             }
             cvEmotionRecordDescription.setOnClickListener {
-                val emotionRecordDialog = EmotionRecordDialog()
+                val emotionRecordDialog = EmotionRecordDialog(item)
                 emotionRecordDialog.show(fragmentManager, EmotionRecordDialog.TAG)
             }
         }
