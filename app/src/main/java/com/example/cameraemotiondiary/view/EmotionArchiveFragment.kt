@@ -13,7 +13,7 @@ import com.example.cameraemotiondiary.model.RecordItem
 class EmotionArchiveFragment : Fragment(R.layout.fragment_emotion_archive) {
 
     private lateinit var binding: FragmentEmotionArchiveBinding
-    private val emotionRecordAdapter = EmotionRecordAdapter()
+    private lateinit var emotionRecordAdapter: EmotionRecordAdapter
     val testRecords = listOf(
         RecordItem(
             id = 1,
@@ -152,6 +152,7 @@ class EmotionArchiveFragment : Fragment(R.layout.fragment_emotion_archive) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         binding = FragmentEmotionArchiveBinding.bind(view)
+        emotionRecordAdapter = EmotionRecordAdapter(childFragmentManager)
         initViews()
     }
 
