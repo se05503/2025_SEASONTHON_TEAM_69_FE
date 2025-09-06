@@ -6,27 +6,28 @@ import androidx.fragment.app.FragmentManager
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.example.cameraemotiondiary.databinding.ItemEmotionRecordBinding
-import com.example.cameraemotiondiary.model.RecordItem
+import com.example.cameraemotiondiary.model.RecordModel
 import com.example.cameraemotiondiary.view.dialog.EmotionRecordDialog
 
 class EmotionRecordAdapter(
     private val fragmentManager: FragmentManager,
-): ListAdapter<RecordItem, EmotionRecordAdapter.EmotionRecordViewHolder>(differ) {
+): ListAdapter<RecordModel, EmotionRecordAdapter.EmotionRecordViewHolder>(differ) {
 
     inner class EmotionRecordViewHolder(private val binding: ItemEmotionRecordBinding): RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: RecordItem) {
+        fun bind(item: RecordModel) {
             bindViews(item)
             bindListeners(item)
         }
 
-        private fun bindViews(item: RecordItem) = with(binding) {
-            tvEmotionRecordDatetime.text = item.datetime
-            ivEmotionRecordThumbnail.setImageResource(item.thumbnail)
-            tvEmotionRecordTitle.text = item.description.title
+        private fun bindViews(item: RecordModel) = with(binding) {
+            tvEmotionRecordDatetime.text = "${item.date.monthValue}/${item.date.dayOfMonth}"
+            Glide.with(ivEmotionRecordThumbnail).load(item.thumbnailImage).into(ivEmotionRecordThumbnail)
+            tvEmotionRecordTitle.text = item.title
         }
 
-        private fun bindListeners(item: RecordItem) = with(binding) {
+        private fun bindListeners(item: RecordModel) = with(binding) {
             cvEmotionRecordThumbnail.setOnClickListener {
                 // TODO: 녹화 동영상 재생
             }
@@ -54,12 +55,12 @@ class EmotionRecordAdapter(
     }
 
     companion object {
-        val differ = object : DiffUtil.ItemCallback<RecordItem>() {
-            override fun areContentsTheSame(oldItem: RecordItem, newItem: RecordItem): Boolean {
+        val differ = object : DiffUtil.ItemCallback<RecordModel>() {
+            override fun areContentsTheSame(oldItem: RecordModel, newItem: RecordModel): Boolean {
                 return oldItem == newItem
             }
 
-            override fun areItemsTheSame(oldItem: RecordItem, newItem: RecordItem): Boolean {
+            override fun areItemsTheSame(oldItem: RecordModel, newItem: RecordModel): Boolean {
                 return oldItem.id == newItem.id
             }
         }
