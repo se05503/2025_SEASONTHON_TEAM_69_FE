@@ -1,4 +1,4 @@
-package com.example.cameraemotiondiary
+package com.example.cameraemotiondiary.view.adapter
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -6,6 +6,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.cameraemotiondiary.databinding.ItemEmotionRecordBinding
+import com.example.cameraemotiondiary.model.RecordItem
 
 class EmotionRecordAdapter: ListAdapter<RecordItem, EmotionRecordAdapter.EmotionRecordViewHolder>(differ) {
 

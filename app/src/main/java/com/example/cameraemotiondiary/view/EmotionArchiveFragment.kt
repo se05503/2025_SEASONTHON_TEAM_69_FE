@@ -1,10 +1,14 @@
-package com.example.cameraemotiondiary
+package com.example.cameraemotiondiary.view
 
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
+import com.example.cameraemotiondiary.view.adapter.EmotionRecordAdapter
+import com.example.cameraemotiondiary.R
 import com.example.cameraemotiondiary.databinding.FragmentEmotionArchiveBinding
+import com.example.cameraemotiondiary.model.RecordDescription
+import com.example.cameraemotiondiary.model.RecordItem
 
 class EmotionArchiveFragment : Fragment(R.layout.fragment_emotion_archive) {
 

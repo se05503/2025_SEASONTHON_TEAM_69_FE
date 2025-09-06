@@ -1,4 +1,4 @@
-package com.example.cameraemotiondiary
+package com.example.cameraemotiondiary.model
 
 data class RecordItem(
     val id: Int,

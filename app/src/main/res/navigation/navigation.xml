@@ -6,12 +6,12 @@
     app:startDestination="@id/navigation_today_diary">
     <fragment
         android:id="@+id/navigation_emotion_archive"
-        android:name="com.example.cameraemotiondiary.EmotionArchiveFragment"
+        android:name="com.example.cameraemotiondiary.view.EmotionArchiveFragment"
         android:label="fragment_emotion_archive"
         tools:layout="@layout/fragment_emotion_archive" />
     <fragment
         android:id="@+id/navigation_today_diary"
-        android:name="com.example.cameraemotiondiary.TodayDiaryFragment"
+        android:name="com.example.cameraemotiondiary.view.TodayDiaryFragment"
         android:label="fragment_today_diary"
         tools:layout="@layout/fragment_today_diary" />
 </navigation>
