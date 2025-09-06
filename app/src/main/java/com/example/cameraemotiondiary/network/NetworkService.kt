@@ -1,13 +1,16 @@
 package com.example.cameraemotiondiary.network
 
+import com.example.cameraemotiondiary.model.LoginRequest
+import com.example.cameraemotiondiary.model.LoginResponse
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.POST
 
 interface NetworkService {
-    //     유저 로그인 API 예시
-    //    @POST("/user/login")
-    //    fun enterUserLogin(
-    //        @Body loginInfo: LoginInfo
-    //    ): Call<String>
+
+    // 카카오 로그인 API
+    @POST("/auth/kakao/login")
+    fun requestUserLogin(
+        loginRequest: LoginRequest
+    ): Call<LoginResponse>
 }
