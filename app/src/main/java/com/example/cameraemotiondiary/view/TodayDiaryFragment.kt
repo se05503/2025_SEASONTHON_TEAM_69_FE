@@ -12,8 +12,6 @@ import com.example.cameraemotiondiary.R
 import com.example.cameraemotiondiary.viewmodel.UserViewModel
 import com.example.cameraemotiondiary.databinding.FragmentTodayDiaryBinding
 import com.example.cameraemotiondiary.model.DiaryRequest
-import com.example.cameraemotiondiary.model.DiaryResponse
-import com.example.cameraemotiondiary.model.RecordModel
 import com.example.cameraemotiondiary.network.RetrofitInstance
 import com.example.cameraemotiondiary.viewmodel.RecordViewModel
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -55,26 +53,26 @@ class TodayDiaryFragment : Fragment(R.layout.fragment_today_diary) {
             val content = etTodayDiaryUserContent.text.toString()
             val voiceType = tvTodayDiaryVoiceGender.text.toString()
             val diaryRequest = DiaryRequest(
-                userId = userViewModel.userId,
-                title = title,
-                diaryContent = content
+                text = content,
+                gender = if(voiceType == "남") "male" else "female",
+                rate = 1.0f,
+                pitch = 0.0f
             )
-            RetrofitInstance.networkService.uploadDiaryInfo(diaryRequest).enqueue(object: Callback<DiaryResponse> {
+            RetrofitInstance.networkService.uploadDiaryInfo(diaryRequest).enqueue(object: Callback<String> {
                 override fun onResponse(
-                    p0: Call<DiaryResponse?>,
-                    p1: Response<DiaryResponse?>
+                    p0: Call<String?>,
+                    p1: Response<String?>
                 ) {
                     if(p1.isSuccessful) {
-                        val response = p1.body()
-                        val voiceUrl = response?.voiceUrl
+                        val voiceUrl = p1.body()
                         recordViewModel.voiceUrl = voiceUrl
-                        Toast.makeText(context, "서버 통신 성공", Toast.LENGTH_SHORT).show()
-                        findNavController().navigate(R.id.action_navigation_today_diary_to_serverLoadingFragment)
+                        Toast.makeText(context, "서버 통신 성공!", Toast.LENGTH_SHORT).show()
+                        findNavController().navigate(R.id.action_navigation_today_diary_to_serverSuccessFragment)
                     }
                 }
 
                 override fun onFailure(
-                    p0: Call<DiaryResponse?>,
+                    p0: Call<String?>,
                     p1: Throwable
                 ) {
                     Toast.makeText(context, "error: ${p1.message}", Toast.LENGTH_SHORT).show()
